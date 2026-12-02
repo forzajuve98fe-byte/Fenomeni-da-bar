@@ -259,12 +259,13 @@
     }
 
     let state = null;
-    let currentTournamentId = "split_1";
+    let currentTournamentId = null;
     let currentTab = "play";
-    let selectedRound = 9;
+    let selectedRound = 1;
     let loggedPlayer = null;
     let adminUnlocked = false;
     let seededOnce = false;
+    let hasInitializedTournament = false;
     let hasInitializedRound = false;
 
     function notify(type, text) {
@@ -423,6 +424,7 @@
 
     window.onTournamentChange = function(id) {
       currentTournamentId = id;
+      hasInitializedTournament = true;
       loggedPlayer = null;
       const targetT = state?.tournaments?.[id];
       const keys = getSortedRoundKeys(targetT);
@@ -683,6 +685,7 @@
       };
       next.activeTournamentId = id;
       currentTournamentId = id;
+      hasInitializedTournament = true;
       selectedRound = startRound;
       hasInitializedRound = true;
       await savePlatform(next);
@@ -1410,7 +1413,10 @@
       if (!state.rulesText) {
         state.rulesText = DEFAULT_RULES_TEXT;
       }
-      if (!state.tournaments?.[currentTournamentId] && state.activeTournamentId) {
+      if (!hasInitializedTournament) {
+        currentTournamentId = state.activeTournamentId || Object.keys(state.tournaments || {})[0] || null;
+        hasInitializedTournament = true;
+      } else if (!state.tournaments?.[currentTournamentId] && state.activeTournamentId) {
         currentTournamentId = state.activeTournamentId;
       }
       const activeT = getTournament();
